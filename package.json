@@ -69,7 +69,9 @@
     "gaxios": {
       "uuid": "^11.1.1"
     },
-    "minimatch@>=7.0.0 <11.0.1": "^11.0.1",
+    "js-beautify": {
+      "minimatch": "^11.0.1"
+    },
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
   }
 }

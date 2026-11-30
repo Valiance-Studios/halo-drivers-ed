@@ -28,7 +28,11 @@
         ]
       }
     ],
-    "predeploy": ["node scripts/check-firebase-config.ts staging", "npm run build:staging"]
+    "predeploy": [
+      "node scripts/check-firebase-config.ts staging",
+      "npm run build:staging",
+      "node scripts/check-hosting-files.ts"
+    ]
   },
   "emulators": {
     "auth": {
