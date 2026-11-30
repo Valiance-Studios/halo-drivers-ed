@@ -523,7 +523,8 @@ flowchart LR
     job -- "succeeded" --> service["Cloud Run service hde-api<br/>node dist/server.js"]
     web([npm run deploy:web]) --> check["check-firebase-config.ts<br/>staging"]
     check --> vite["vp build --mode staging"]
-    vite --> hosting["Firebase Hosting"]
+    vite --> files["check-hosting-files.ts<br/>(index.html in the upload)"]
+    files --> hosting["Firebase Hosting"]
 ```
 
 One image holds both entry points. Migrations and the seed of the catalog and demo slots run as their own job, with an owner database role, before the service rolls out; the service uses a role that can only read and write rows. Details and the one-time setup are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
@@ -552,7 +553,7 @@ Every diagram in this file, and what it depends on. A change to these sources up
 | Certificates | [Certificates](#certificates) | `packages/shared/src/bookings.ts`, `apps/web/src/stores/progress.ts`, `apps/web/src/views/CertificateView.vue`, `VehicleRoute.vue`, `VehicleDetail.vue` |
 | Theming | [Theming](#theming) | `apps/web/src/stores/theme.ts`, `apps/web/src/utils/themePreference.ts`, `apps/web/src/styles/themes.scss`, `apps/web/src/plugins/primevue.ts`, `FactionToggle.vue`, `ThemeToggle.vue` |
 | Tables | [Data Model](#data-model) | `apps/api/src/db/schema.ts`, `apps/api/drizzle/` |
-| Deploy pipeline | [Deployment](#deployment) | `scripts/deploy-api.ts`, `apps/api/Dockerfile`, `apps/api/cloudbuild.yaml`, `firebase.json` |
+| Deploy pipeline | [Deployment](#deployment) | `scripts/deploy-api.ts`, `scripts/check-firebase-config.ts`, `scripts/check-hosting-files.ts`, `apps/api/Dockerfile`, `apps/api/cloudbuild.yaml`, `firebase.json` |
 
 ## Project Status
 
@@ -582,6 +583,7 @@ Every diagram in this file, and what it depends on. A change to these sources up
 - Local development with Docker Postgres and the Auth emulator; unit, database and E2E tests.
 - API image, Cloud Build config and deploy script (migrate job, then service).
 - `npm run deploy:web` works on Windows: its hosting build hook no longer names a workspace. Deployed from Windows on 2026-11-25.
+- The web deploy refuses an upload without `index.html` (`scripts/check-hosting-files.ts`), after PR #22's `minimatch` override broke firebase-tools' file lister and deployed an empty site on 2026-11-30. The override now covers only `js-beautify`. Not yet deployed.
 - Deployed on 2026-11-19 to `vs-halo-drivers-ed-dev`: the `hde-api` Cloud Run service, the `hde-migrate` job (tables and catalog seed in Neon) and the site at https://vs-halo-drivers-ed-dev.web.app, with the owner's account allowlisted. The whole [one-time setup](docs/DEPLOYMENT.md#one-time-setup) is done.
 - App Check: reCAPTCHA Enterprise registered for the web app, enforced for Authentication and required by the API; a debug token for `npm run dev:staging`, which proxies `/api` to the deployed API.
 - Credentials locked down: the Firebase web API key allows only the hosted domains and `localhost:5173`, and only the Identity Toolkit, Token Service and App Check APIs; each service account has only its listed roles.
