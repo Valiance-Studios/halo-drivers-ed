@@ -54,6 +54,15 @@ for (const width of [320, 440]) {
     await page.getByRole('contentinfo').click();
     await expect(lessons).toBeHidden();
 
+    await expect(page.getByRole('button', {name: 'About', exact: true})).toBeHidden();
+    await menu.click();
+    await page.getByRole('button', {name: 'About', exact: true}).click();
+    await expect(page.getByRole('dialog', {name: 'About Halo Drivers Ed'})).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(lessons).toBeHidden();
+    await expect(menu).toBeFocused();
+
     await menu.click();
     await lessons.click();
     await expect(page.getByRole('heading', {name: 'My lessons'})).toBeVisible();
@@ -65,6 +74,26 @@ for (const width of [320, 440]) {
     await expect(menu).toBeHidden();
   });
 }
+
+test('opens the About dialog from the bar of a 320px phone when signed out', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 900});
+  await page.goto('/login');
+  const title = (await page.getByRole('link', {name: 'Halo Drivers Ed'}).boundingBox())!;
+  const about = page.getByRole('button', {name: 'About', exact: true});
+  const box = (await about.boundingBox())!;
+  expect(Math.abs(box.y + box.height / 2 - (title.y + title.height / 2))).toBeLessThan(4);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+
+  await about.click();
+  const dialog = page.getByRole('dialog', {name: 'About Halo Drivers Ed'});
+  await expect(dialog.getByRole('link', {name: 'View the source on GitHub'})).toHaveAttribute(
+    'href',
+    'https://github.com/Valiance-Studios/halo-drivers-ed',
+  );
+  await dialog.getByRole('button', {name: 'Close'}).click();
+  await expect(dialog).toBeHidden();
+  await expect(about).toBeFocused();
+});
 
 test('does not use App Check against the emulators', async ({page}) => {
   const appCheckRequests: string[] = [];

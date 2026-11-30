@@ -574,6 +574,7 @@ Every diagram in this file, and what it depends on. A change to these sources up
 - [Certificates](#certificates) for completed courses, and a Ghost lesson in guests' history. Deployed on 2026-11-24.
 - A lesson can no longer be cancelled and signed off at the same time, and API responses are not cached. Deployed on 2026-11-24.
 - A menu for the app bar on narrow screens, and a footer notice. Deployed on 2026-11-24.
+- An About dialog in the app bar (in the menu on narrow screens when signed in) that explains the app and links to the repository. Not yet deployed.
 - Public since 2026-11-24, under the MIT License. Before that, the history, pull requests and files were searched for secrets, and the backend and its GCP settings reviewed for an attacker who has the code ([Known Limits](#known-limits)). On GitHub: a ruleset on `main` (pull requests and both CI jobs required, no bypass), secret scanning with push protection, Dependabot alerts and security updates, CodeQL, approval for outside contributors' CI runs, and private vulnerability reporting. Secret scanning reports the Firebase web API key, which is public by design and restricted.
 - A `student` role, which can book but not sign off.
 - [Demo](#demo) slots for recruiters: 10 at once, 2 hours each. Deployed and tried on the site on 2026-11-24, including that signing out removes the anonymous account.
