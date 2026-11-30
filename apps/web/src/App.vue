@@ -56,6 +56,13 @@
           >
             Schedule
           </RouterLink>
+          <button
+            type="button"
+            class="app__link app__menu-about"
+            @click="openAboutFromMenu"
+          >
+            About
+          </button>
           <div class="app__menu-account">
             <span>{{ authStore.user?.displayName }}</span>
             <Button
@@ -70,6 +77,17 @@
         <div class="app__actions">
           <FactionToggle />
           <ThemeToggle />
+          <Button
+            class="app__about"
+            :class="{'app__about--in-menu': authStore.isAllowed}"
+            icon="pi pi-info-circle"
+            severity="secondary"
+            text
+            rounded
+            aria-label="About"
+            title="About"
+            @click="aboutOpen = true"
+          />
           <template v-if="authStore.isAllowed">
             <span class="app__user">{{ authStore.user?.displayName }}</span>
             <Button
@@ -110,6 +128,7 @@
       A non-commercial fan project, not affiliated with or endorsed by Microsoft. Halo and its characters belong to
       Microsoft.
     </footer>
+    <AboutDialog v-model:visible="aboutOpen" />
   </div>
 </template>
 
@@ -121,15 +140,19 @@ import {mapStores} from 'pinia';
 import {useAuthStore} from '@/stores/auth';
 import {useBookingsStore} from '@/stores/bookings';
 import {useViewAsStore} from '@/stores/viewAs';
+import AboutDialog from '@/components/AboutDialog.vue';
 import FactionToggle from '@/components/FactionToggle.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 
 export default defineComponent({
   name: 'App',
-  components: {FactionToggle, ThemeToggle},
+  components: {AboutDialog, FactionToggle, ThemeToggle},
   data() {
-    /** Whether the narrow screens' menu is open. */
-    return {menuOpen: false};
+    return {
+      /** Whether the narrow screens' menu is open. */
+      menuOpen: false,
+      aboutOpen: false,
+    };
   },
   computed: {
     ...mapStores(useAuthStore, useBookingsStore, useViewAsStore),
@@ -177,6 +200,11 @@ export default defineComponent({
         this.menuOpen = false;
         (this.$refs.menuButton as ComponentPublicInstance | undefined)?.$el.focus();
       }
+    },
+    /** Closing the menu first focuses its button, so the dialog returns the focus there. */
+    openAboutFromMenu() {
+      this.closeMenu();
+      this.aboutOpen = true;
     },
     closeMenuOutside({target}: PointerEvent) {
       if (!(this.$refs.header as HTMLElement).contains(target as Node)) {
@@ -294,6 +322,15 @@ export default defineComponent({
     }
   }
 
+  &__menu-about {
+    border-top: 0;
+    border-right: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
   &__mark {
     width: 2.125rem;
     height: 2.125rem;
@@ -308,6 +345,8 @@ export default defineComponent({
     gap: 0.5rem;
   }
 
+  // When signed in, narrow screens have no room for it in the bar, so it moves into the menu.
+  &__about--in-menu,
   &__user,
   &__sign-out {
     @media (max-width: 52rem) {
@@ -315,6 +354,7 @@ export default defineComponent({
     }
   }
 
+  &__menu-about,
   &__menu-account,
   &__menu-button {
     display: none;
@@ -334,6 +374,10 @@ export default defineComponent({
   }
 
   @media (max-width: 52rem) {
+    &__menu-about {
+      display: block;
+    }
+
     &__menu-account {
       display: flex;
     }
