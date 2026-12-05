@@ -20,6 +20,12 @@
 - CSS class names follow BEM (`card`, `card__title`, `card--featured`).
 - Use TypeScript throughout, with types and interfaces shared through `@hde/shared` where both apps need them. Avoid `any`.
 
+## Modern Web Guidance
+
+Use the `modern-web-guidance` skill in `.claude/skills/` for custom CSS, browser APIs, accessibility, performance, and security. Its guides are written for plain HTML, CSS, and JavaScript, and often suggest native elements, such as `<dialog>`, popovers, and native form controls.
+
+Build UI components with PrimeVue. If a native element or a custom component would suit something better than PrimeVue does, ask before using it.
+
 ## Code Style
 
 Vite+ (`vite-plus`) is the toolchain. Its configuration is in the root `vite.config.ts` (`fmt`, `lint` and `test` keys) and `apps/web/vite.config.ts`; don't add separate Oxlint, Oxfmt or Vitest config files (`vitest.db.config.ts` is the exception, so that `vp test` needs no database). Import from `vite-plus` and `vite-plus/test`, not `vite` and `vitest`.
