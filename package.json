@@ -46,7 +46,7 @@
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.15.0",
     "eslint-plugin-vue": "^10.12.1",
-    "firebase-tools": "^15.37.0",
+    "firebase-tools": "^16.0.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
@@ -66,11 +66,15 @@
       "esbuild": ">=0.25.0"
     },
     "@grpc/grpc-js": "^1.14.7",
-    "gaxios": {
-      "uuid": "^11.1.1"
+    "archiver-utils": {
+      "glob": "^14.0.6"
+    },
+    "exegesis": {
+      "glob": "^14.0.6"
     },
     "js-beautify": {
-      "minimatch": "^11.0.1"
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
     },
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
   }
