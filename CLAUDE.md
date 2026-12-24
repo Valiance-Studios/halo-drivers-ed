@@ -52,15 +52,11 @@ Oxfmt (`npm run fmt`) formats the code and Oxlint lints it. ESLint is kept only 
 
 ## Environment Files
 
-The web app's env files are in `apps/web`, one per Vite mode, with no bare `.env`:
+Which file is for what is under "Environment Files" in `docs/DEVELOPMENT.md`. The rules:
 
-- `.env.development` (committed): the Auth emulator with a `demo-` project. Vite's default mode, also used by the E2E tests.
-- `.env.example` (committed): a template for new env files.
-- `.env.staging` (committed): the app hosted in `vs-halo-drivers-ed-dev`. Deploys build with `--mode staging`. Firebase web config is public; never put secrets in `VITE_` variables.
-- `.env.production` (committed): reserved for a future production project; staging is production for now.
-- `.env.*.local` (gitignored): personal overrides, such as an App Check debug token.
-
-The API's `apps/api/.env.development` (committed) points at local Postgres and the emulator. Deployed settings come from Cloud Run env vars and Secret Manager, never from a file.
+- One file per Vite mode in `apps/web`, with no bare `.env`. Deploys build with `--mode staging`; `.env.production` stays reserved until a production project exists.
+- `.env.development` uses the emulators and a `demo-` project, and the E2E tests use it too.
+- Never put secrets in `VITE_` variables or in a committed file. Deployed API settings come from Cloud Run env vars and Secret Manager.
 
 ## Documentation
 
@@ -69,9 +65,9 @@ Each kind of content has one home. Link to it rather than repeating it.
 | File | Holds |
 | --- | --- |
 | `README.md` | The introduction: what the app does and a quick start. |
-| `ARCHITECTURE.md` | How the system is designed, all the Mermaid diagrams, the planned design, and Project Status. |
+| `ARCHITECTURE.md` | How the system is designed, all the Mermaid diagrams, and Project Status (what is deployed, and what comes next). |
 | `docs/UI.md` | What each page does and how it looks. |
-| `docs/DEVELOPMENT.md` | Machine setup, running locally, commands, tests, CI, dependency decisions. |
+| `docs/DEVELOPMENT.md` | Machine setup, running locally, env files, commands, tests, CI, dependency decisions. |
 | `docs/DEPLOYMENT.md` | One-time setup, deploying, App Check, credential lockdown. |
 
 ### Mermaid Diagrams
@@ -90,7 +86,7 @@ Mermaid diagrams in `ARCHITECTURE.md` are required, and a stale diagram counts a
 
 ## Workflow
 
-- Keep the documentation up to date in each change, including "Project Status" in `ARCHITECTURE.md`, the handoff document between sessions.
+- Keep the documentation up to date in each change, including "Project Status" in `ARCHITECTURE.md`, the handoff between sessions. Keep that to the current state, not a log of changes: git has the history.
 - Work on a feature branch (e.g. `feature/<name>`) per step, never directly on `main`. The user reviews and merges pull requests.
 - Only commit, push, or open a pull request when asked.
 - Before opening a pull request, run `npm run check` (formatting and lint), `npm run build` (includes the type-check), `npm run test:unit`, `npm run test:db` and `npm run test:e2e`.
