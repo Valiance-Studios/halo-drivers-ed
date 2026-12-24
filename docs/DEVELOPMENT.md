@@ -27,14 +27,15 @@ Postgres runs in the background; steps 3 to 5 each keep a terminal:
 
 ## Environment Files
 
-Conventions are in [CLAUDE.md](../CLAUDE.md#environment-files). In short:
+One per Vite mode, with no bare `.env`. All but `.env.*.local` are committed, so they hold no secrets: `VITE_` variables are compiled into the public site. The deployed API gets its settings from Cloud Run and Secret Manager, never from a file.
 
 | File | Used by |
 | --- | --- |
 | `apps/web/.env.development` | `npm run dev`, the E2E tests: emulator, `demo-` project. |
 | `apps/web/.env.staging` | `npm run dev:staging`, deploys. |
 | `apps/web/.env.production` | Reserved; empty until a production project exists. |
-| `apps/web/.env.example` | Template. |
+| `apps/web/.env.example` | Template for a new file. |
+| `apps/web/.env.*.local` | Personal overrides (gitignored), such as an App Check [debug token](DEPLOYMENT.md#debug-tokens). |
 | `apps/api/.env.development` | The API and the `db:*` scripts locally. Shell variables override it (Node's `--env-file` does not overwrite them), which is how the tests and `DATABASE_URL=... npm run db:allow` work. |
 
 ## Commands
@@ -85,12 +86,7 @@ Nothing deleted. To delete, run:
   npm run db:clear -- student pilot@example.com --confirm local
 ```
 
-Then run the command it prints. `--confirm` says which database you mean, and the command refuses if that is not the one it would use:
-
-| | Preview | Delete |
-| --- | --- | --- |
-| Local database | `npm run db:clear -- all` | `npm run db:clear -- all --confirm local` |
-| Deployed database | `npm run db:clear -- all --deployed` | `npm run db:clear -- all --deployed --confirm deployed` |
+Then run the command it prints. `--confirm` says which database you mean (`local`, or `deployed` with `--deployed`), and the command refuses if that is not the one it would use.
 
 It deletes everything in one transaction or nothing, and is safe while the API is running. Reload any open pages afterward. **There is no undo.**
 
@@ -115,7 +111,7 @@ Before clearing the deployed database, see [Clearing Deployed Data](DEPLOYMENT.m
 
 - **PrimeVue 4, not 5.** PrimeVue 5 (July 2026) is no longer MIT-licensed: it needs a PrimeUI license key, and without one it shows a license notice. The free Community License covers individuals and small organizations but must be renewed yearly. PrimeVue 4.5 is MIT. Moving to 5 later means getting a Community key, upgrading `primevue`, `@primevue/auto-import-resolver`, `@primeuix/themes` (3.x) and `primeicons` (8.x), and checking the changelog for API changes.
 - **TypeScript 6.x**: TypeScript 7 does not expose the compiler API `vue-tsc` needs.
-- **Vite+** (`vite-plus`) replaces separate Vite and Vitest packages, most of ESLint, and ESLint's formatting rules. The npm scripts use the local copy, so neither CI nor other machines need the global `vp`; a global `vp` uses the local copy for `dev`, `build`, `test`, `lint`, `fmt` and `check`. `vite` is an alias for `@voidzero-dev/vite-plus-core`, in both `devDependencies` and `overrides`: to upgrade, change `vite-plus` and both aliases together, to the core version that `vite-plus` depends on.
+- **Vite+** (`vite-plus`) replaces separate Vite and Vitest packages, most of ESLint, and ESLint's formatting rules. The npm scripts use the local copy, so a global `vp` is not needed. `vite` is an alias for `@voidzero-dev/vite-plus-core`, in both `devDependencies` and `overrides`: to upgrade, change `vite-plus` and both aliases together, to the core version that `vite-plus` depends on.
 - **Oxlint, plus ESLint only for Vue components.** Oxlint reads only the script of a component, so `eslint-plugin-vue` (recommended rules, without the layout ones Oxfmt handles) covers Vue's rules, mainly the template ones such as `vue/require-v-for-key`. Oxlint's own `vue` plugin is off, to avoid duplicates. Remove ESLint (`eslint`, `eslint-plugin-vue`, `typescript-eslint`, `eslint.config.js`) once Oxlint lints templates. Oxlint's type-aware rules and `no-unused-vars` skip components too; `noUnusedLocals` in `apps/web/tsconfig.json` covers the latter through `vue-tsc`, and floating promises in components go unchecked.
 - **`vue-tsc` stays the type checker**: Vite+'s own (`typeCheck`) does not check Vue components.
 - **esbuild stays the API's bundler**, so the API image does not install Vite+.

@@ -1,16 +1,6 @@
 # Halo Drivers Ed Architecture
 
-How the app is put together, and where it stands. Current status and what comes next are under [Project Status](#project-status).
-
-## Documentation Map
-
-| Document | Read it for |
-| --- | --- |
-| [README.md](README.md) | The introduction: what the app does and a quick start. |
-| **ARCHITECTURE.md** (this file) | How the system is designed, with diagrams, and Project Status. |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Machine setup, running locally, env files, commands, tests, CI, dependency decisions. |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | One-time GCP, Neon and Firebase setup, deploying, App Check, credential lockdown. |
-| [docs/UI.md](docs/UI.md) | What each page does and how it looks. |
+How the app is put together, and where it stands: see [Project Status](#project-status) for the latter. The other documents are listed in the [README](README.md#documentation).
 
 ## System Overview
 
@@ -215,7 +205,7 @@ sequenceDiagram
     R->>P: BEGIN, SELECT allowed_users FOR UPDATE
     R->>P: SELECT the student's bookings
     R->>S: check(existing)
-    Note right of S: 409 course-locked, repeat-due<br/>or no-lessons-left
+    Note right of S: 409 demo-limit, course-locked,<br/>repeat-due or no-lessons-left
     R->>P: SELECT the instructor FOR SHARE, and time off
     Note right of R: away: 409 slot-unavailable
     R->>P: INSERT INTO bookings
@@ -291,7 +281,7 @@ sequenceDiagram
 - **Expired guests** lose access at once. Their data is deleted by the next claim, or the next request their lessons could affect: `GET /api/slots`, `POST /api/bookings`, rescheduling, `GET /api/admin/lessons` and adding time off (`clearExpiredDemos`). Signing out deletes it immediately.
 - **Anonymous accounts** are deleted by the browser on sign-out, or when the demo is full or over, unless Firebase refuses. A visitor who closes the tab leaves theirs in Firebase; deleting those would need Identity Platform or an API that may delete Firebase users.
 - **In the schedule**, guests' lessons are hidden unless an admin checks "Show demo guests".
-- **A visitor could take every slot** by signing in anonymously repeatedly. App Check makes that harder, and slots free up when they expire.
+- What a visitor could still abuse is under [Known Limits](#known-limits).
 
 ## Time Off
 
@@ -511,7 +501,6 @@ erDiagram
 - `instructor_time_off` has an exclusion constraint (migration `0008_time_off_exclusion`): an instructor's time off cannot overlap.
 - The catalog (vehicles, instructors, who teaches what) is seed data in `apps/api/src/db/catalogData.ts`, loaded by `npm run db:seed`. Instructors are seeded characters, not accounts.
 - `npm run db:clear` deletes bookings and what hangs off them (`apps/api/src/db/clearData.ts`), under the locks the API takes. It is a command rather than an admin feature so that erasing data needs the database's credentials. See [Clearing Data](docs/DEVELOPMENT.md#clearing-data).
-- Schema changes: edit `apps/api/src/db/schema.ts`, run `npm run db:generate`, and commit the new file in `apps/api/drizzle/`.
 
 ## Deployment
 
@@ -528,14 +517,6 @@ flowchart LR
 ```
 
 One image holds both entry points. Migrations and the seed of the catalog and demo slots run as their own job, with an owner database role, before the service rolls out; the service uses a role that can only read and write rows. Details and the one-time setup are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-
-## Planned Design
-
-Nothing is agreed and waiting to be built, apart from [final artwork](#next-features).
-
-### Ideas, Not Planned
-
-Ending a demo after 30 idle minutes, if visitors take up places. Calendar (`.ics`) downloads, email reminders (need a mail provider), and an `instructor` role limited to its own lessons (View As covers it for now). Messaging, payments and ratings are left out.
 
 ## Diagram Index
 
@@ -557,46 +538,32 @@ Every diagram in this file, and what it depends on. A change to these sources up
 
 ## Project Status
 
-### Done
+Everything described in this file and in [docs/UI.md](docs/UI.md) is built and live at https://vs-halo-drivers-ed-dev.web.app. How each part came about is in the merged pull requests.
 
-- Monorepo scaffold: web (Vue 3 Options API, PrimeVue 4, Pinia, Router), API (Hono, Drizzle), shared types; Vite+ (Vite, Vitest, Oxlint, Oxfmt), ESLint for Vue components, Playwright, CI.
-- Google sign-in with the allowlist held by the API (`GET /api/me`), and a route guard.
-- API with App Check and ID token checks, JSON errors, and a config that refuses unsafe settings on Cloud Run.
-- Security hardening: verified emails only, request size and per-account rate limits, and [security headers](#security-headers). Deployed on 2026-11-24 and checked on the site: no policy violations in the console, and no policy on `/__/auth/`.
-- Postgres schema and first migration: vehicles, prerequisites, instructors, who teaches what, allowlist. Seeded catalog of 10 vehicles and 6 instructors.
-- Courses page: vehicles on a route map of their prerequisites, and instructors, by faction.
-- Locks on courses whose prerequisites are not complete, enforced by the API.
-- Course progress on the route map and in the vehicle's panel, and repeats before the next lesson.
-- Booking: instructor hours, lesson times, booking and cancelling, My lessons, and exclusion constraints against double-booking.
-- Lesson plans (53 lessons), instructors' lesson forms, sign-off that unlocks courses, notes and student history, and admins' schedule with View As. Demo guests have the same for their own lessons. Deployed and tried on the site on 2026-11-24.
-- Instructors' [time off](#time-off), and cancelling lessons on their behalf. Deployed and tried on the site on 2026-11-24.
-- `npm run db:clear`, to delete everyone's, a student's or an instructor's data.
-- [Rescheduling](#booking) a lesson. Deployed and tried on the site on 2026-11-24.
-- [Certificates](#certificates) for completed courses, and a Ghost lesson in guests' history. Deployed on 2026-11-24.
-- A lesson can no longer be cancelled and signed off at the same time, and API responses are not cached. Deployed on 2026-11-24.
-- A menu for the app bar on narrow screens, and a footer notice. Deployed on 2026-11-24.
-- An About dialog in the app bar (in the menu on narrow screens when signed in) that explains the app and links to the repository. Not yet deployed.
-- Public since 2026-11-24, under the MIT License. Before that, the history, pull requests and files were searched for secrets, and the backend and its GCP settings reviewed for an attacker who has the code ([Known Limits](#known-limits)). On GitHub: a ruleset on `main` (pull requests and both CI jobs required, no bypass), secret scanning with push protection, Dependabot alerts and security updates, CodeQL, approval for outside contributors' CI runs, and private vulnerability reporting. Secret scanning reports the Firebase web API key, which is public by design and restricted.
-- A `student` role, which can book but not sign off.
-- [Demo](#demo) slots for recruiters: 10 at once, 2 hours each. Deployed and tried on the site on 2026-11-24, including that signing out removes the anonymous account.
-- UNSC and Covenant themes, each light and dark, with placeholder artwork.
-- Local development with Docker Postgres and the Auth emulator; unit, database and E2E tests.
-- API image, Cloud Build config and deploy script (migrate job, then service).
-- `npm run deploy:web` works on Windows: its hosting build hook no longer names a workspace. Deployed from Windows on 2026-11-25.
-- The web deploy refuses an upload without `index.html` (`scripts/check-hosting-files.ts`), after PR #22's `minimatch` override broke firebase-tools' file lister and deployed an empty site on 2026-11-30. The override now covers only `js-beautify`. Not yet deployed.
-- `npm audit` reports no vulnerabilities, dev tooling included (2026-12-23): firebase-tools 16, updated transitive packages, and [overrides](docs/DEVELOPMENT.md#dependency-decisions) for the rest. The API's `hono` update is not yet deployed.
-- Deployed on 2026-11-19 to `vs-halo-drivers-ed-dev`: the `hde-api` Cloud Run service, the `hde-migrate` job (tables and catalog seed in Neon) and the site at https://vs-halo-drivers-ed-dev.web.app, with the owner's account allowlisted. The whole [one-time setup](docs/DEPLOYMENT.md#one-time-setup) is done.
-- App Check: reCAPTCHA Enterprise registered for the web app, enforced for Authentication and required by the API; a debug token for `npm run dev:staging`, which proxies `/api` to the deployed API.
-- Credentials locked down: the Firebase web API key allows only the hosted domains and `localhost:5173`, and only the Identity Toolkit, Token Service and App Check APIs; each service account has only its listed roles.
+| Part | Last deployed | Notes |
+| --- | --- | --- |
+| API and database | 2026-12-23 | Commit `20b774f`. |
+| Web app | 2026-11-30 | Has every change to the app so far. |
+
+- **Cloud setup** is complete: the [one-time setup](docs/DEPLOYMENT.md#one-time-setup), App Check enforcement for Authentication, and the [credential lockdown](docs/DEPLOYMENT.md#credential-lockdown).
+- **The repository** has been public since 2026-11-24, under the MIT License, after its history and pull requests were searched for secrets. On GitHub: a ruleset on `main` (pull requests and both CI jobs required, no bypass), secret scanning with push protection, Dependabot alerts and security updates, CodeQL, approval for outside contributors' CI runs, and private vulnerability reporting. Secret scanning reports the Firebase web API key, which is public by design and restricted.
+- **Dependencies** have no known vulnerabilities as of 2026-12-23, dev tooling included. The overrides that takes are under [Dependency Decisions](docs/DEVELOPMENT.md#dependency-decisions).
 
 ### To Check
 
+- The next `npm run deploy:web` is the first with firebase-tools 16. Check that the site loads and signs in afterward.
 - Accounts allowlisted before the `student` role existed are admins, who can sign off everyone's lessons. Change others with `npm run db:allow -- <email> student`.
 
-### Next: Decisions (need the owner)
+### Next
 
-- PrimeVue 5 (see [Dependency Decisions](docs/DEVELOPMENT.md#dependency-decisions)).
+- **Final artwork.** The vehicle and instructor drawings are placeholders that do not closely resemble their Halo 3 designs, and flat shapes drawn in code cannot get close. Options: the owner's own screenshots (under Microsoft's Game Content Usage Rules, with their notice), generated images, or commissioned art. See [Artwork](docs/UI.md#artwork).
+- **PrimeVue 5** needs a decision from the owner (see [Dependency Decisions](docs/DEVELOPMENT.md#dependency-decisions)).
 
-### Next: Features
+### Ideas, Not Planned
 
-1. Final artwork: the vehicle and instructor drawings are temporary placeholders that do not closely resemble their Halo 3 designs. Options considered: the owner's own screenshots (under Microsoft's Game Content Usage Rules, with their notice), generated images, or commissioned art. Flat shapes drawn in code cannot get close. See [Artwork](docs/UI.md#artwork).
+- Ending a demo after 30 idle minutes, if visitors take up places.
+- Calendar (`.ics`) downloads.
+- Email reminders, which need a mail provider.
+- An `instructor` role limited to its own lessons. View As covers it for now.
+
+Messaging, payments and ratings are left out on purpose.
